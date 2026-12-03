@@ -4,8 +4,6 @@ __pycache__/
 .env
 *.db
 .pytest_cache/
-results/*
-!results/.gitkeep
 # generated at server start from the original Kaggle file (deterministic, seed 42)
 data/budget_planted.csv
 data/planted_manifest.json

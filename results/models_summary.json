@@ -1,0 +1,91 @@
+{
+  "gate": {
+    "model": "TF-IDF + logistic regression (numpy-only inference)",
+    "n_train": 580,
+    "cv_grouped_accuracy": 0.997,
+    "baselines_cv": {
+      "always say 'team'": 0.75,
+      "word-count heuristic": 0.988,
+      "keyword rule (>=2 words)": 0.884
+    },
+    "real20_accuracy": {
+      "always 'team'": 0.7,
+      "word-count heuristic": 0.95,
+      "LLM gate (real run)": 0.7,
+      "trained gate": 0.95
+    },
+    "real20_agreement_with_llm_gate": 0.65,
+    "figures": [
+      "gate_cv.png",
+      "gate_real20.png",
+      "gate_weights.png"
+    ],
+    "limits": "Labels follow a written rubric but are author-defined; 20 real prompts is a small test set; CV is optimistic (templated text)."
+  },
+  "anomaly": {
+    "experiment": "10 injected anomalies in 4,597 real transactions, 30 trials, multipliers 3/5/10/25",
+    "f1_at_10x": {
+      "Modified z (ours)": 0.055,
+      "Modified z per category": 0.151,
+      "Isolation Forest": 0.115,
+      "IQR rule": 0.037,
+      "Plain z-score": 0.067
+    },
+    "ap_at_10x": {
+      "Modified z per category": 0.268,
+      "Isolation Forest": 0.069,
+      "Amount rank (modified z / z / IQR)": 0.046
+    },
+    "found_in_top10_at_10x": {
+      "Amount rank (modified z / z / IQR)": 0.5,
+      "Isolation Forest": 0.8,
+      "Modified z per category": 3.33
+    },
+    "flagged_on_untouched_data": {
+      "Modified z (ours)": 78,
+      "Modified z per category": 48,
+      "Plain z-score": 16,
+      "IQR rule": 442,
+      "Isolation Forest": 23
+    },
+    "best_ranker_at_10x": "Modified z per category",
+    "duplicates": {
+      "injected": 20,
+      "flagged": 20,
+      "natural_in_data": 0
+    },
+    "figures": [
+      "anomaly_f1.png",
+      "anomaly_f1_at10.png",
+      "anomaly_ranking.png"
+    ],
+    "limits": "Anomalies are synthetic multiples of real amounts; natural large payments count as false positives; a different anomaly shape could rank methods differently."
+  },
+  "forecast": {
+    "experiment": "rolling-origin backtest, 19 one-step forecasts from month 13",
+    "mae": {
+      "Mean of history": 826.1,
+      "Exp. smoothing (a=0.3)": 995.0,
+      "3-month moving avg": 1076.6,
+      "OLS trend, all history (ours)": 1196.2,
+      "OLS trend, last 12 months": 1272.1,
+      "Last value (naive)": 1276.8
+    },
+    "rmse": {
+      "Mean of history": 1170.4,
+      "Exp. smoothing (a=0.3)": 1263.4,
+      "3-month moving avg": 1360.9,
+      "OLS trend, all history (ours)": 1376.1,
+      "OLS trend, last 12 months": 1518.9,
+      "Last value (naive)": 1770.8
+    },
+    "best_by_mae": "Mean of history",
+    "ours_rank": 4,
+    "ols_interval_coverage": 0.895,
+    "n_forecasts": 19,
+    "figures": [
+      "forecast_backtest.png"
+    ],
+    "limits": "One household, 31 months; spending is noisy, so a point forecast is rarely much better than a simple average. The interval is the useful part."
+  }
+}
