@@ -1,0 +1,18 @@
+Smoke test against the deployed server, run from a laptop on 2026-12-04:
+  python scripts/mcp_smoke_test.py https://vayntrix.onrender.com/mcp
+
+tools: ['list_datasets', 'run_task', 'get_task_status', 'get_task_result', 'get_task_trace', 'run_single_agent', 'compare_results', 'list_pending_actions', 'decide_action', 'reset_demo_data', 'get_system_info']
+reset -> True
+datasets: ['budget', 'budget_planted', 'superstore', 'students']
+bad dataset -> {'ok': False, 'error': "No dataset 'nope'. Valid datasets: budget, budget_planted, superstore, students."}
+started: job_78c1c3ab job_9cc4feb1
+status: done done
+TEAM ANSWER: (first lines) You are overspending primarily in the "Other" category, which alone accounts for 25,027.50 in February 2025 ... [computed C2] ... The extreme total spend of 26,226.86 in February 2025 is 19.40 sigma above the 12-month baseline mean ... [computed C1]
+trace events: 24 ['anomaly_auditor', 'arbiter', 'checker', 'lead', 'linter', 'overspend_analyst', 'reviewer', 'system', 'trend_forecaster']
+compare: {"traceable_rate_difference_team_minus_single": 0.042, "token_ratio_team_over_single": 1.98, "note": "Single-run comparison. See results/ from scripts/evaluate.py for the full multi-prompt evaluation."}
+pending: 5
+decide: {'ok': True, 'action_id': 'act_b0cff405', 'status': 'rejected', 'executed': False}
+status of unknown id -> {'ok': False, 'error': "No task with id 'job_nope'. Start one with run_task or run_single_agent."}
+info: {'done': 2}
+SMOKE TEST PASSED
+(The team answer line is shortened here; the script prints it truncated.)
