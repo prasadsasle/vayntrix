@@ -43,7 +43,14 @@ async def root(request):
 
 @mcp.custom_route("/health", methods=["GET"])
 async def health(_request):
-    return JSONResponse({"ok": True, "uptime_s": round(time.time() - jobs.STARTED), "llm_mode": config.LLM_MODE})
+    try:                                                    # a tiny query keeps the free Neon database awake too
+        from sqlalchemy import text
+        with db.engine.connect() as c:
+            c.execute(text("SELECT 1"))
+        db_ok = True
+    except Exception:
+        db_ok = False
+    return JSONResponse({"ok": True, "db": db_ok, "uptime_s": round(time.time() - jobs.STARTED), "llm_mode": config.LLM_MODE})
 
 
 @mcp.tool()
