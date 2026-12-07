@@ -1,5 +1,7 @@
 # VAYNTRIX: an agent team that shows its receipts
 
+**Live website: [https://vayntrix.onrender.com](https://vayntrix.onrender.com)** · MCP endpoint: [https://vayntrix.onrender.com/mcp](https://vayntrix.onrender.com/mcp)
+
 SEED Hackathon 2026 · Sub-theme 02 "Chain of Command" (multi-agent systems)
 
 Most AI assistants give you a confident answer and no way to check it. VAYNTRIX is an agent team where **every number has to be recomputed by ordinary code before it reaches you**. Anything the code cannot prove is labelled `unverified`, and anything that would spend or change something waits for a human and is never executed.
@@ -15,7 +17,28 @@ Most AI assistants give you a confident answer and no way to check it. VAYNTRIX 
 
 It runs on free hosting (Render web service + Neon Postgres) and is pinged every 5 minutes so it stays awake. If it has been idle, the first page can take up to a minute to load.
 
-![The live website on Render](docs/screenshots/01_live_site_onrender.png)
+### The website
+
+The site is one page built around the budget data: ask a question, watch the chain of command work, then read the answer with its receipts (every claim, its formula, the value claimed and the value the code recomputed).
+
+**Designed for a clear first read.** The look follows the idea of the project: a ledger with receipts.
+
+- **Theme:** ink-navy header, warm paper background, one vermilion accent for the action and for rejected claims, one green for verified claims. Answers are drawn like printed receipts, and each claim carries a VERIFIED, REJECTED or UNVERIFIED stamp.
+- **Type:** Fraunces (serif) for headings and answers, Hanken Grotesk for text, IBM Plex Mono for numbers and formulas. The fonts are served from the app itself, so the page does not depend on another site.
+- **Flow:** pick a suggested question or type your own, watch the steps run, read the answer, then open the receipts. Clicking a green check in an answer jumps to its receipt row. A switch shows one unchecked AI next to the team.
+- **Details:** hover tooltips on both charts, keyboard focus outlines, a layout that works on a phone, and reduced-motion support.
+
+Live on Render (`vayntrix.onrender.com/app`). The status line shows the real models running, and the figures under the headline are computed from the budget dataset:
+
+![The live VAYNTRIX website on Render](docs/screenshots/13_live_site_home.png)
+
+A real question running on the live site. The decision maker chose one agent, and the steps appear as they happen (task started, gate, agent formed, claims submitted, claims checked). The charts below are drawn from the same dataset:
+
+![A live question running, with the data behind the answers](docs/screenshots/14_live_site_running.png)
+
+An earlier version of the same site, running on Render:
+
+![The earlier live website on Render](docs/screenshots/01_live_site_onrender.png)
 
 The deployment is on Render, status "Deployed":
 
@@ -192,4 +215,7 @@ Datasets are public Kaggle files: Personal Budget Transactions (ismetsemedov), S
 
 ## Team
 
-Team VAYNTRIX. Add your names here.
+Team #8 VAYNTRIX
+
+**Tanushree Bhamare & Prasad Sasle**
+Ramrao Adik Institute of Technology, DY Patil University
