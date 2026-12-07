@@ -1,156 +1,372 @@
 <!doctype html>
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>VAYNTRIX - an agent team that shows its receipts</title>
+<title>VAYNTRIX - ask your money anything, every number comes with a receipt</title>
+<meta name="description" content="A team of AI agents answers questions about a personal budget. Plain code recomputes every number before you see it.">
+<link rel="preload" href="/fonts/fraunces-latin-600-normal.woff2" as="font" type="font/woff2" crossorigin>
 <style>
-:root{--ink:#1b2430;--mut:#5b6675;--line:#dfe5ee;--bg:#f6f8fb;--card:#fff;--blue:#257de0;--blue2:#e8f1fc;--orange:#f47230;--green:#17803d;--greenbg:#e6f4ec;--warnbg:#fff1e8;--red:#b42318}
-*{box-sizing:border-box}body{margin:0;font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--ink);background:var(--bg)}
-header{background:#fff;border-bottom:1px solid var(--line)}.wrap{max-width:1100px;margin:0 auto;padding:0 20px}
-.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px 0;flex-wrap:wrap}
-.logo{font-weight:800;font-size:22px;letter-spacing:.5px}.logo span{color:var(--blue)}.tag{color:var(--mut);font-size:13px}
-.badges{display:flex;gap:6px;flex-wrap:wrap}.b{font-size:12px;padding:3px 9px;border-radius:99px;background:var(--blue2);color:#14509c;border:1px solid #cfe1f8}
-.b.warn{background:var(--warnbg);color:#a04210;border-color:#f8d3bd}
-nav{display:flex;gap:4px}nav button{border:0;background:none;padding:11px 16px;font:inherit;font-weight:600;color:var(--mut);cursor:pointer;border-bottom:3px solid transparent}
-nav button.on{color:var(--blue);border-color:var(--blue)}main{padding:22px 0 60px}.tab{display:none}.tab.on{display:block}
-.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:18px 20px;margin-bottom:16px}
-h2{margin:0 0 10px;font-size:17px}h3{margin:14px 0 6px;font-size:14px;color:var(--mut);text-transform:uppercase;letter-spacing:.6px}
-label{font-weight:600;font-size:13px;color:var(--mut);display:block;margin-bottom:5px}
-select,textarea{width:100%;font:inherit;padding:10px 12px;border:1px solid #c5cfdd;border-radius:9px;background:#fff;color:var(--ink)}textarea{min-height:84px;resize:vertical}
-.row{display:grid;grid-template-columns:240px 1fr;gap:14px}@media(max-width:720px){.row{grid-template-columns:1fr}}
-.chips{display:flex;flex-wrap:wrap;gap:7px;margin:10px 0 2px}.chip{font-size:12.5px;padding:6px 11px;border:1px solid #c5cfdd;border-radius:99px;background:#fff;cursor:pointer;color:var(--ink)}.chip:hover{border-color:var(--blue);background:var(--blue2)}
-.actions{display:flex;gap:12px;align-items:center;flex-wrap:wrap;margin-top:12px}
-button.go{background:var(--blue);color:#fff;border:0;border-radius:9px;padding:11px 22px;font:inherit;font-weight:700;cursor:pointer}button.go:disabled{opacity:.5;cursor:wait}
-button.ghost{background:#fff;color:var(--blue);border:1px solid var(--blue);border-radius:9px;padding:8px 14px;font:inherit;font-weight:600;cursor:pointer}
-.radio{display:flex;gap:14px;font-size:14px}.radio label{display:inline;font-weight:500;color:var(--ink);margin:0}
-.route{display:flex;gap:14px;align-items:center;flex-wrap:wrap}.pill{font-weight:700;font-size:13px;padding:4px 12px;border-radius:99px}.pill.team{background:var(--blue2);color:#14509c}.pill.single{background:var(--warnbg);color:#a04210}
-.ans{font-size:15.5px;line-height:1.7;white-space:pre-wrap}.tagc{display:inline-block;font-size:11px;font-weight:700;padding:1px 7px;border-radius:6px;margin:0 2px;vertical-align:1px}
-.tagc.ok{background:var(--greenbg);color:var(--green)}.tagc.un{background:var(--warnbg);color:#a04210}.tagc.sec{background:#eee;color:#444}
-.tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(130px,1fr));gap:10px;margin-top:12px}.tile{border:1px solid var(--line);border-radius:10px;padding:10px 12px;background:#fbfcfe}
-.tile b{display:block;font-size:22px}.tile span{font-size:12px;color:var(--mut)}.tile.good b{color:var(--green)}.tile.bad b{color:var(--red)}
-table{border-collapse:collapse;width:100%;font-size:13.5px}th,td{text-align:left;padding:7px 8px;border-bottom:1px solid var(--line);vertical-align:top}th{color:var(--mut);font-size:12px;text-transform:uppercase}
-.st-verified{color:var(--green);font-weight:700}.st-mismatch,.st-text_mismatch,.st-invalid_formula{color:var(--red);font-weight:700}.st-unverified{color:#a04210;font-weight:700}
-.cols{display:grid;grid-template-columns:1fr 1fr;gap:16px}@media(max-width:820px){.cols{grid-template-columns:1fr}}
-.bar{height:14px;border-radius:7px;background:#e9edf3;overflow:hidden;margin:4px 0 2px}.bar>i{display:block;height:100%}.note{font-size:12.5px;color:var(--mut)}
-.err{background:#fdecea;border:1px solid #f5c2bd;color:#8a1c12;padding:11px 14px;border-radius:9px}.spin{display:inline-block;width:14px;height:14px;border:3px solid #cfe1f8;border-top-color:var(--blue);border-radius:50%;animation:s 1s linear infinite;vertical-align:-2px;margin-right:8px}@keyframes s{to{transform:rotate(360deg)}}
-pre{background:#0f1720;color:#d7e2ef;padding:12px;border-radius:9px;overflow:auto;font-size:12.5px;max-height:380px}details summary{cursor:pointer;font-weight:600;color:var(--blue);margin-top:10px}
-.figs{display:grid;grid-template-columns:repeat(auto-fit,minmax(340px,1fr));gap:14px}.figs img{width:100%;border:1px solid var(--line);border-radius:10px;background:#fff}
-iframe{width:100%;height:760px;border:1px solid var(--line);border-radius:10px;background:#fff}/*MD*/.md{font-size:15px;line-height:1.65}.md p{margin:7px 0}.md ul{margin:6px 0 6px 20px;padding:0}.md table{margin:8px 0;font-size:13px}.md th,.md td{border:1px solid var(--line);padding:5px 8px}.md th{background:#f3f6fa}
-.mini{width:auto;font-size:13px;margin:2px 0}.mini td,.mini th{padding:3px 12px 3px 0;border:0}
-code{background:#eef2f7;padding:1px 5px;border-radius:5px;font-size:13px}
-.flow{display:flex;flex-wrap:wrap;gap:8px;align-items:center}.flow div{border:1px solid #cfe1f8;background:var(--blue2);padding:8px 12px;border-radius:9px;font-weight:600;font-size:13px}.flow i{color:var(--mut);font-style:normal}
-</style></head><body>
-<header><div class="wrap"><div class="top"><div><div class="logo">VAYN<span>TRIX</span></div><div class="tag">An agent team that shows its receipts - every number is recomputed in code before you see it</div></div><div class="badges" id="badges"></div></div>
-<nav><button class="on" data-t="ask">Ask</button><button data-t="proof">Proof</button><button data-t="models">Trained models</button><button data-t="how">How it works</button></nav></div></header>
+@font-face{font-family:"Fraunces";font-weight:500;font-display:swap;src:url(/fonts/fraunces-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Fraunces";font-weight:600;font-display:swap;src:url(/fonts/fraunces-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Fraunces";font-weight:600;font-style:italic;font-display:swap;src:url(/fonts/fraunces-latin-600-italic.woff2) format("woff2")}
+@font-face{font-family:"Hanken Grotesk";font-weight:400;font-display:swap;src:url(/fonts/hanken-grotesk-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Hanken Grotesk";font-weight:500;font-display:swap;src:url(/fonts/hanken-grotesk-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:"Hanken Grotesk";font-weight:600;font-display:swap;src:url(/fonts/hanken-grotesk-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Hanken Grotesk";font-weight:700;font-display:swap;src:url(/fonts/hanken-grotesk-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:400;font-display:swap;src:url(/fonts/ibm-plex-mono-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"IBM Plex Mono";font-weight:500;font-display:swap;src:url(/fonts/ibm-plex-mono-latin-500-normal.woff2) format("woff2")}
+
+/* Theme: a ledger. Ink on paper, one vermilion stamp, one verified green. */
+:root{
+  --ink:#101b2a;--ink2:#46526a;--mut:#6c7587;
+  --paper:#f4efe6;--paper2:#ebe4d5;--card:#fffdf7;--line:#ddd3bf;
+  --stamp:#c43d1c;--stamp-bg:#fbe9e3;
+  --ok:#0b7a63;--ok-bg:#e2f3ee;
+  --warn:#9a5b00;--warn-bg:#fcf0d6;
+  --bar:#254c6b;
+  --serif:"Fraunces",Georgia,"Times New Roman",serif;
+  --sans:"Hanken Grotesk",system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;
+  --mono:"IBM Plex Mono",ui-monospace,SFMono-Regular,Menlo,Consolas,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font:16px/1.6 var(--sans);color:var(--ink);background:var(--paper);-webkit-font-smoothing:antialiased}
+.wrap{max-width:1120px;margin:0 auto;padding:0 22px}
+a{color:inherit}
+:focus-visible{outline:3px solid #f2a28f;outline-offset:2px;border-radius:6px}
+button{font:inherit;cursor:pointer}
+
+/* ---------- hero ---------- */
+.hero{background:var(--ink);color:#f4efe6;position:relative;overflow:hidden;padding-bottom:92px}
+.hero::before{content:"";position:absolute;inset:0;background-image:linear-gradient(rgba(244,239,230,.055) 1px,transparent 1px);background-size:100% 34px;mask-image:linear-gradient(#000 40%,transparent);-webkit-mask-image:linear-gradient(#000 40%,transparent)}
+.nav{display:flex;align-items:center;justify-content:space-between;padding:22px 0;position:relative}
+.brand{display:flex;align-items:center;gap:11px;text-decoration:none}
+.brand svg{width:34px;height:34px;flex:none}
+.brand b{font:600 20px/1 var(--serif);letter-spacing:.14em}
+.live{display:flex;align-items:center;gap:8px;font:500 12.5px/1 var(--mono);color:#cfc8b8;letter-spacing:.04em}
+.dot{width:8px;height:8px;border-radius:50%;background:#7a8499}.dot.on{background:#3ecf9f;box-shadow:0 0 0 4px rgba(62,207,159,.18)}
+.heroin{position:relative;padding:44px 0 6px;max-width:760px}
+.eyebrow{font:500 12.5px/1 var(--mono);letter-spacing:.16em;text-transform:uppercase;color:#e9a08c;margin:0 0 18px}
+h1{font:500 clamp(36px,6vw,64px)/1.04 var(--serif);margin:0 0 20px;letter-spacing:-.015em}
+h1 em{font-style:italic;font-weight:600;color:#ff9b82}
+.lede{font-size:clamp(17px,2.2vw,20px);color:#cfc8b8;margin:0;max-width:600px}
+.glance{position:relative;display:grid;grid-template-columns:repeat(4,auto);justify-content:start;gap:12px 44px;margin-top:38px;padding-top:22px;border-top:1px solid rgba(244,239,230,.16)}
+.glance div{min-width:0}
+.glance b{display:block;font:500 clamp(22px,3vw,30px)/1.1 var(--serif)}
+.glance span{font:400 12.5px/1.3 var(--mono);color:#a9a391;letter-spacing:.03em}
+.skel{display:inline-block;width:92px;height:26px;border-radius:6px;background:rgba(244,239,230,.12)}
+
+/* ---------- ask ---------- */
+main{margin-top:-62px;position:relative;padding-bottom:70px}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:0 1px 0 #fff inset,0 18px 40px -22px rgba(16,27,42,.45)}
+.ask{padding:22px 22px 20px}
+.ask label{font:600 12.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mut)}
+.qrow{display:flex;gap:12px;margin-top:10px;align-items:stretch}
+textarea{flex:1;font:500 18px/1.45 var(--sans);color:var(--ink);padding:14px 16px;border:1.5px solid var(--line);border-radius:12px;background:#fff;resize:none;min-height:62px;max-height:180px}
+textarea::placeholder{color:#9aa1ae}
+textarea:focus{outline:none;border-color:var(--ink);box-shadow:0 0 0 4px rgba(16,27,42,.08)}
+.go{background:var(--stamp);color:#fff;border:0;border-radius:12px;padding:0 26px;font:700 16px/1 var(--sans);display:flex;align-items:center;gap:9px;white-space:nowrap;transition:transform .12s,background .12s}
+.go:hover{background:#a9300f}.go:active{transform:translateY(1px)}.go:disabled{opacity:.55;cursor:progress}
+.sug{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-top:16px}
+.s{all:unset;box-sizing:border-box;cursor:pointer;border:1.5px solid var(--line);border-radius:12px;padding:11px 13px;background:var(--paper);display:block;transition:border-color .12s,transform .12s,background .12s}
+.s:hover{border-color:var(--ink);background:#fff;transform:translateY(-1px)}
+.s:focus-visible{outline:3px solid #f2a28f}
+.s.on{border-color:var(--stamp);background:#fff}
+.s b{display:block;font:600 14.5px/1.25 var(--sans)}
+.s small{display:block;margin-top:3px;font-size:12.5px;line-height:1.35;color:var(--mut)}
+.opts{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;margin-top:16px;padding-top:14px;border-top:1px dashed var(--line)}
+.tog{display:flex;align-items:center;gap:10px;font-size:14.5px;color:var(--ink2);cursor:pointer;user-select:none}
+.tog input{position:absolute;opacity:0}
+.sw{width:40px;height:23px;border-radius:99px;background:#cfc7b4;position:relative;flex:none;transition:background .15s}
+.sw::after{content:"";position:absolute;top:3px;left:3px;width:17px;height:17px;border-radius:50%;background:#fff;transition:transform .15s;box-shadow:0 1px 2px rgba(0,0,0,.25)}
+.tog input:checked+.sw{background:var(--ok)}.tog input:checked+.sw::after{transform:translateX(17px)}
+.tog input:focus-visible+.sw{outline:3px solid #f2a28f;outline-offset:2px}
+.hint{font-size:13px;color:var(--mut)}
+
+/* ---------- progress ---------- */
+.run{margin-top:22px;padding:22px 24px}
+.run h2{font:500 22px/1.2 var(--serif);margin:0 0 4px}
+.run p{margin:0 0 14px;color:var(--mut);font-size:14.5px}
+.steps{list-style:none;margin:0;padding:0;display:grid;gap:9px}
+.steps li{display:flex;align-items:center;gap:12px;font-size:15.5px;color:#9aa1ae;transition:color .2s}
+.steps li i{width:22px;height:22px;border-radius:50%;border:2px solid #d5ccb8;flex:none;display:grid;place-items:center;font:700 12px/1 var(--sans);font-style:normal;color:#fff}
+.steps li.now{color:var(--ink);font-weight:600}.steps li.now i{border-color:var(--ink);border-top-color:transparent;animation:spin .9s linear infinite}
+.steps li.done{color:var(--ink2)}.steps li.done i{background:var(--ok);border-color:var(--ok)}.steps li.done i::before{content:"\2713"}
+.feed{font:400 13px/1.7 var(--mono);color:var(--ink2);margin-top:4px}
+@keyframes spin{to{transform:rotate(360deg)}}
+
+/* ---------- result ---------- */
+.res{margin-top:22px;display:grid;gap:20px}
+.decide{display:flex;align-items:center;flex-wrap:wrap;gap:8px 14px;font-size:14.5px;color:var(--ink2);padding:0 4px}
+.pill{font:600 12.5px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;padding:7px 11px;border-radius:99px;background:var(--ink);color:#f4efe6}
+.pill.one{background:var(--paper2);color:var(--ink)}
+.grid{display:grid;grid-template-columns:minmax(0,1.65fr) minmax(0,1fr);gap:22px;align-items:start}
+.cmp{display:grid;grid-template-columns:1fr 1fr;gap:22px;align-items:start}
+.recwrap{filter:drop-shadow(0 14px 18px rgba(16,27,42,.16))}
+.receipt{position:relative;background:var(--card);padding:26px 28px 30px;border-radius:6px 6px 0 0}
+.receipt::after{content:"";position:absolute;left:0;right:0;bottom:-11px;height:11px;background:linear-gradient(-45deg,transparent 7px,var(--card) 0),linear-gradient(45deg,transparent 7px,var(--card) 0);background-size:15px 11px;background-repeat:repeat-x}
+.rhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;border-bottom:1.5px dashed var(--line);padding-bottom:12px;margin-bottom:16px;font:500 12.5px/1.2 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mut)}
+.rhead b{color:var(--ink);font-weight:500}
+.ans{font:400 19px/1.72 var(--serif);white-space:pre-wrap;word-break:break-word}
+.chip{display:inline-block;font:500 11px/1 var(--mono);padding:3px 6px 2px;border-radius:5px;margin:0 1px 0 4px;vertical-align:2px;border:0;letter-spacing:.02em}
+.chip.ok{background:var(--ok-bg);color:var(--ok);cursor:pointer}.chip.ok:hover{background:var(--ok);color:#fff}
+.chip.un{background:var(--warn-bg);color:var(--warn)}.chip.sec{background:#e6e8ee;color:#3b4457}
+.md p{margin:.55em 0}.md ul{margin:.4em 0 .4em 1.2em;padding:0}.md{font:400 16.5px/1.65 var(--sans)}
+.md table{border-collapse:collapse;margin:10px 0;font-size:14px;width:100%}.md th,.md td{border-bottom:1px solid var(--line);padding:5px 8px;text-align:left}.md th{font:500 12px var(--mono);text-transform:uppercase;color:var(--mut)}
+.badge-saved{display:flex;align-items:center;flex-wrap:wrap;gap:10px;font-size:13.5px;color:var(--ink2);margin-top:18px;padding-top:14px;border-top:1.5px dashed var(--line)}
+.badge-saved button,.ghost{background:#fff;border:1.5px solid var(--ink);color:var(--ink);border-radius:9px;padding:7px 13px;font-weight:600;font-size:13.5px}
+.badge-saved button:hover,.ghost:hover{background:var(--ink);color:#fff}
+
+.side{display:grid;gap:16px}
+.card{padding:20px 22px}
+.card h3{font:600 12.5px/1 var(--mono);letter-spacing:.12em;text-transform:uppercase;color:var(--mut);margin:0 0 14px}
+.ring{display:flex;align-items:center;gap:16px}
+.ring svg{width:92px;height:92px;flex:none;transform:rotate(-90deg)}
+.ring .big{font:500 38px/1 var(--serif)}.ring .sm{font-size:14px;color:var(--ink2);line-height:1.4;margin-top:4px}
+.kv{display:grid;grid-template-columns:1fr auto;gap:8px 12px;margin:16px 0 0;font-size:14.5px}
+.kv dt{color:var(--ink2)}.kv dd{margin:0;font:500 15px var(--mono);text-align:right}
+.kv dd.bad{color:var(--stamp)}.kv dd.good{color:var(--ok)}
+.caught{display:grid;gap:10px}
+.caught div{border:1.5px solid #efc3b6;background:var(--stamp-bg);border-radius:10px;padding:10px 12px;font-size:14px}
+.caught code,.mono{font:400 12.5px/1.5 var(--mono);color:var(--ink2);word-break:break-word}
+.stamp{display:inline-block;font:600 11px/1 var(--mono);letter-spacing:.14em;text-transform:uppercase;padding:4px 7px 3px;border:2px solid;border-radius:5px;transform:rotate(-3deg)}
+.stamp.ok{color:var(--ok);border-color:var(--ok)}.stamp.no{color:var(--stamp);border-color:var(--stamp)}.stamp.un{color:var(--warn);border-color:var(--warn)}
+.bars2{display:grid;gap:12px}
+.bars2 .row{font-size:13.5px;color:var(--ink2)}.bars2 .row b{color:var(--ink)}
+.track{height:10px;background:var(--paper2);border-radius:99px;overflow:hidden;margin-top:5px}.track i{display:block;height:100%;border-radius:99px;transition:width .6s}
+.note{font-size:13px;color:var(--mut);line-height:1.5}
+
+.rec{padding:6px 0 0}
+.rec table{width:100%;border-collapse:collapse;font-size:14.5px}
+.rec th{font:500 11.5px/1 var(--mono);letter-spacing:.1em;text-transform:uppercase;color:var(--mut);text-align:left;padding:12px 12px 10px;border-bottom:1.5px solid var(--ink)}
+.rec td{padding:13px 12px;border-bottom:1px dashed var(--line);vertical-align:top}
+.rec tr.hl td{background:#fff6cf;transition:background 1.2s}
+.rec .num{font:500 14px var(--mono);white-space:nowrap}
+.rec td:first-child{font:500 13px var(--mono);color:var(--mut)}
+.scroll{overflow-x:auto}
+.rechd{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:18px 22px 6px;flex-wrap:wrap}
+.rechd h2{font:500 22px/1.2 var(--serif);margin:0}
+details.tl{padding:16px 22px}
+details.tl summary{cursor:pointer;font:600 14.5px var(--sans);list-style:none;display:flex;align-items:center;gap:8px}
+details.tl summary::before{content:"\25B8";transition:transform .15s}details[open].tl summary::before{transform:rotate(90deg)}
+.tline{list-style:none;margin:14px 0 0;padding:0 0 0 14px;border-left:2px solid var(--line)}
+.tline li{position:relative;padding:0 0 12px 18px;font-size:14.5px}
+.tline li::before{content:"";position:absolute;left:-7px;top:7px;width:10px;height:10px;border-radius:50%;background:var(--ink)}
+.tline small{font:400 12px var(--mono);color:var(--mut);margin-right:8px}
+
+.err{background:var(--stamp-bg);border:1.5px solid #efc3b6;color:#7d2410;padding:14px 18px;border-radius:12px;font-size:15px}
+
+/* ---------- data ---------- */
+.data{margin-top:44px}
+.data>h2{font:500 28px/1.15 var(--serif);margin:0 0 4px}
+.data>p{margin:0 0 20px;color:var(--mut)}
+.dgrid{display:grid;grid-template-columns:1fr 1.15fr;gap:22px}
+.chart{padding:20px 22px 18px;position:relative}
+.chart h3{margin-bottom:4px}.chart .sub{font-size:13px;color:var(--mut);margin:0 0 14px}
+.hb{display:grid;grid-template-columns:96px 1fr 62px;align-items:center;gap:10px;height:30px;cursor:default;border-radius:6px}
+.hb:hover{background:var(--paper)}.hb .n{font-size:13.5px;text-transform:capitalize;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.hb .t{height:12px;background:var(--paper2);border-radius:0 6px 6px 0;position:relative}.hb .t i{display:block;height:100%;background:var(--bar);border-radius:0 6px 6px 0;min-width:2px}
+.hb .v{font:500 12.5px var(--mono);text-align:right;color:var(--ink2)}
+#tip{position:fixed;z-index:50;pointer-events:none;background:var(--ink);color:#f4efe6;font:500 12.5px/1.4 var(--mono);padding:7px 10px;border-radius:8px;opacity:0;transition:opacity .08s;white-space:nowrap}
+footer{margin-top:40px;border-top:1px solid var(--line);padding:22px 0 40px;font:400 12.5px/1.6 var(--mono);color:var(--mut);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+
+@media(max-width:940px){.sug{grid-template-columns:1fr 1fr}.grid,.cmp,.dgrid{grid-template-columns:1fr}.glance{grid-template-columns:repeat(2,auto)}}
+@media(max-width:620px){.qrow{flex-direction:column}.go{padding:15px;justify-content:center}.sug{grid-template-columns:1fr}.receipt{padding:22px 18px 26px}.ans{font-size:17.5px}.hb{grid-template-columns:78px 1fr 56px}.hero{padding-bottom:84px}.live span{display:none}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style></head>
+<body>
+<header class="hero"><div class="wrap">
+  <div class="nav">
+    <a class="brand" href="/app" aria-label="VAYNTRIX home">
+      <svg viewBox="0 0 34 34" aria-hidden="true"><rect width="34" height="34" rx="9" fill="#f4efe6"/><path d="M8 9.5 17 25l9-15.5" fill="none" stroke="#101b2a" stroke-width="3.2" stroke-linecap="round" stroke-linejoin="round"/><circle cx="26.5" cy="9" r="3" fill="#c43d1c"/></svg>
+      <b>VAYNTRIX</b>
+    </a>
+    <div class="live"><i class="dot" id="dot"></i><span id="livetxt">Connecting&hellip;</span></div>
+  </div>
+  <div class="heroin">
+    <p class="eyebrow">A chain of command for AI agents</p>
+    <h1>Ask your money anything. <em>Every number comes with a receipt.</em></h1>
+    <p class="lede">A team of AI agents answers. Plain code does the maths again. Nothing reaches you unchecked.</p>
+  </div>
+  <div class="glance" id="glance">
+    <div><b><i class="skel"></i></b><span>transactions</span></div><div><b><i class="skel"></i></b><span>total spent</span></div>
+    <div><b><i class="skel"></i></b><span>period</span></div><div><b><i class="skel"></i></b><span>categories</span></div>
+  </div>
+</div></header>
+
 <main class="wrap">
+  <section class="panel ask" aria-labelledby="ql">
+    <label for="q" id="ql">Your question</label>
+    <div class="qrow">
+      <textarea id="q" rows="2" maxlength="600" placeholder="Where am I overspending?"></textarea>
+      <button class="go" id="go" type="button"><span id="gotxt">Ask VAYNTRIX</span><svg width="18" height="18" viewBox="0 0 18 18" aria-hidden="true"><path d="M3 9h11M10 4.5 14.5 9 10 13.5" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <div class="sug" id="sug" role="list"></div>
+    <div class="opts">
+      <label class="tog"><input type="checkbox" id="cmp"><span class="sw"></span>Also show one unchecked AI, side by side</label>
+      <span class="hint" id="hint">Suggested questions answer instantly from a saved real run. Your own questions run the live team (30&ndash;90 s).</span>
+    </div>
+  </section>
 
-<section class="tab on" id="t-ask">
-<div class="card"><div class="row"><div><label for="ds">Dataset</label><select id="ds"></select><div class="note" id="dsd" style="margin-top:6px"></div></div>
-<div><label for="q">Your question</label><textarea id="q" placeholder="e.g. Where am I overspending?"></textarea></div></div>
-<div class="chips" id="chips"></div>
-<div class="actions"><div class="radio"><span><input type="radio" name="mode" id="m1" value="team" checked> <label for="m1">Ask the team</label></span>
-<span><input type="radio" name="mode" id="m2" value="compare"> <label for="m2">Compare team vs one unchecked agent</label></span></div>
-<button class="go" id="go">Ask VAYNTRIX</button></div>
-<div class="note" style="margin-top:8px">Example questions are answered instantly from a saved real run (marked as saved). Type your own to run the live team - that uses a free AI quota, so it can take 30-90 seconds.</div></div>
-<div id="out"></div></section>
+  <div id="out" aria-live="polite"></div>
 
-<section class="tab" id="t-proof"><div class="card"><h2>Evaluation proof</h2><div class="note">20 questions, team vs one agent with the same data. These files are produced by <code>scripts/evaluate.py</code> and <code>scripts/make_report.py</code>.</div>
-<div id="proofbox"></div></div></section>
+  <section class="data" aria-labelledby="dh">
+    <h2 id="dh">The data behind the answers</h2>
+    <p>Personal budget transactions, loaded as-is. Amounts are shown in the source's own units.</p>
+    <div class="dgrid">
+      <div class="panel chart"><h3>Where the money went</h3><p class="sub">Total by category, top 10</p><div id="cats"><div class="note">Loading&hellip;</div></div></div>
+      <div class="panel chart"><h3>Month by month</h3><p class="sub">Total spent each month</p><div id="line"></div></div>
+    </div>
+  </section>
 
-<section class="tab" id="t-models"><div class="card"><h2>Models we trained and tested in Jupyter</h2><div class="note">Each notebook in <code>notebooks/</code> trains or tests a model on the real data and writes the numbers and charts shown here. Language models are pretrained (we call them); the models below are the ones <b>we</b> trained/tested.</div></div><div id="modelsbox"></div></section>
-
-<section class="tab" id="t-how"><div class="card"><h2>How a question is handled</h2>
-<div class="flow"><div>Question</div><i>&rarr;</i><div>Decision maker<br><small>trained gate: team or single?</small></div><i>&rarr;</i><div>Specialist agents<br><small>each submits claims + formulas</small></div><i>&rarr;</i><div>Code checker<br><small>recomputes every number</small></div><i>&rarr;</i><div>Reviewer (other model)<br><small>finds contradictions</small></div><i>&rarr;</i><div>Labelled answer</div></div>
-<h3>What the labels mean</h3><p><span class="tagc ok">computed ✓</span> the number was recomputed by code from the data and matches. <span class="tagc ok">cited ✓</span> a quote was found on the cited web page. <span class="tagc un">unverified</span> a judgement or estimate that code cannot check - never presented as fact.</p>
-<h3>Safety</h3><p>Instruction-like text hidden in a dataset is removed before any agent sees it. Actions that spend or change something wait for a human and are <b>never executed</b>.</p>
-<h3>Model switching</h3><p>If one language model is out of quota, VAYNTRIX switches to the other and records the switch in the trace (<code>model_failover</code>).</p>
-<h3>For AI assistants</h3><p>The same server speaks MCP (Streamable HTTP) at <code>/mcp</code>: tools <code>run_task</code>, <code>get_task_status</code>, <code>get_task_result</code>, <code>get_task_trace</code>, <code>run_single_agent</code>, <code>reset_demo_data</code> and more.</p></div></section>
+  <footer><span>VAYNTRIX &middot; Team VAYNTRIX &middot; SEED Hackathon 2026 &middot; The Age of Autonomy</span><span>Open for other AI assistants at <a href="/mcp">/mcp</a></span></footer>
 </main>
+<div id="tip" role="tooltip"></div>
+
 <script>
 const $=s=>document.querySelector(s),esc=s=>String(s??"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
-let INFO=null,timer=null;
-document.querySelectorAll("nav button").forEach(b=>b.onclick=()=>{document.querySelectorAll("nav button,.tab").forEach(x=>x.classList.remove("on"));b.classList.add("on");$("#t-"+b.dataset.t).classList.add("on");if(b.dataset.t==="proof")loadProof();if(b.dataset.t==="models")loadModels()});
+const N=(v,d=0)=>Number(v).toLocaleString("en-US",{minimumFractionDigits:d,maximumFractionDigits:d});
+const pct=x=>Math.round(x*100)+"%";
+let INFO=null,OV=null,timer=null,busy=false;
+const TITLES=[["Biggest spend","Total spend and the category with the biggest share"],["Where am I overspending?","Each category against its own baseline"],["Trend and forecast","Up or down, and next month with a range"],["Audit the transactions","Anomalies, duplicates, unusually large payments"]];
+
+/* ---------- tooltip ---------- */
+const tip=$("#tip");
+function showTip(e,html){tip.innerHTML=html;tip.style.opacity=1;const w=tip.offsetWidth,x=Math.min(e.clientX+14,innerWidth-w-8);tip.style.left=Math.max(8,x)+"px";tip.style.top=(e.clientY+16)+"px"}
+function hideTip(){tip.style.opacity=0}
+
+/* ---------- small markdown (single-agent answers) ---------- */
 function inl(x){return esc(x).replace(/\*\*(.+?)\*\*/g,"<b>$1</b>")}
 function md(t){const L=String(t||"").split("\n");let h="",i=0;
   while(i<L.length){const ln=L[i];
     if(/^\s*\|/.test(ln)){const rows=[];while(i<L.length&&/^\s*\|/.test(L[i])){rows.push(L[i]);i++}
       const cells=r=>r.trim().replace(/^\||\|$/g,"").split("|").map(c=>c.trim()),data=rows.filter(r=>!/^[\s|:\-]+$/.test(r)).map(cells);
-      if(data.length){h+="<table><tr>"+data[0].map(c=>"<th>"+inl(c)+"</th>").join("")+"</tr>"+data.slice(1).map(r=>"<tr>"+r.map(c=>"<td>"+inl(c)+"</td>").join("")+"</tr>").join("")+"</table>"}continue}
+      if(data.length)h+="<table><tr>"+data[0].map(c=>"<th>"+inl(c)+"</th>").join("")+"</tr>"+data.slice(1).map(r=>"<tr>"+r.map(c=>"<td>"+inl(c)+"</td>").join("")+"</tr>").join("")+"</table>";continue}
     if(/^\s*[*-]\s+/.test(ln)){h+="<ul>";while(i<L.length&&/^\s*[*-]\s+/.test(L[i])){h+="<li>"+inl(L[i].replace(/^\s*[*-]\s+/,""))+"</li>";i++}h+="</ul>";continue}
-    if(ln.trim()){h+="<p>"+inl(ln)+"</p>"}i++}
+    if(ln.trim())h+="<p>"+inl(ln)+"</p>";i++}
   return `<div class="md">${h}</div>`}
-function pretty(v){if(typeof v==="number")return Number.isInteger(v)?v:+v.toFixed(3);if(v&&typeof v==="object")return `<table class="mini">`+Object.entries(v).map(([k,x])=>`<tr><td>${esc(k.replace(/_/g," "))}</td><td><b>${pretty(x)}</b></td></tr>`).join("")+`</table>`;return esc(v)}
-const UNT='<div class="note" style="margin-top:6px">"Untraceable" means the number was not checked against the code\'s fact sheet. It may still be right, but nobody verified it.</div>';
-function labelled(t){return esc(t).replace(/\[(computed ✓|cited ✓)([^\]]*)\]/g,(m,a,b)=>`<span class="tagc ok">${a}${b}</span>`).replace(/\[(unverified[^\]]*)\]/g,(m,a)=>`<span class="tagc un">${a}</span>`).replace(/\[(detected[^\]]*)\]/g,(m,a)=>`<span class="tagc sec">${a}</span>`)}
+function labelled(t){return esc(t)
+  .replace(/\[(?:computed|cited) ✓([^\]]*)\]/g,(m,id)=>{id=id.trim();return `<button class="chip ok" data-claim="${esc(id)}" title="Recomputed by code and it matches. Click to see the receipt.">✓ ${esc(id)||"checked"}</button>`})
+  .replace(/\[unverified[^\]]*\]/g,`<span class="chip un" title="A judgement or estimate that code cannot check. Not presented as fact.">unverified</span>`)
+  .replace(/\[(detected[^\]]*)\]/g,(m,a)=>`<span class="chip sec" title="A security note">${esc(a)}</span>`)}
+
+/* ---------- header, charts ---------- */
+async function loadOverview(){
+  try{OV=await (await fetch("/api/overview?dataset=budget")).json()}catch(e){OV=null}
+  if(!OV||!OV.ok){$("#cats").innerHTML='<div class="note">The data summary is not available right now.</div>';return}
+  const d0=new Date(OV.date_start),d1=new Date(OV.date_end),m=d=>d.toLocaleString("en-US",{month:"short",year:"numeric",timeZone:"UTC"});
+  $("#glance").innerHTML=[[N(OV.n_transactions),"transactions"],[N(OV.total,2),"total spent"],[m(d0)+" – "+m(d1),"period"],[OV.n_categories,"categories"]].map(([b,s])=>`<div><b>${b}</b><span>${s}</span></div>`).join("");
+  const top=OV.categories.slice(0,10),mx=top[0].total;
+  $("#cats").innerHTML=top.map(c=>`<div class="hb" data-t="${esc(c.name)}|${N(c.total,2)}|${c.share.toFixed(1)}% of all spending|${N(c.count)} transactions"><span class="n">${esc(c.name)}</span><span class="t"><i style="width:${(100*c.total/mx).toFixed(1)}%"></i></span><span class="v">${N(c.total)}</span></div>`).join("");
+  document.querySelectorAll(".hb").forEach(r=>{const [n,v,s,c]=r.dataset.t.split("|");r.onmousemove=e=>showTip(e,`<b style="text-transform:capitalize">${n}</b><br>${v}<br>${s}<br>${c}`);r.onmouseleave=hideTip});
+  drawLine();
+}
+function drawLine(){
+  if(!OV||!OV.ok)return;const el=$("#line"),W=Math.max(280,el.clientWidth||520),H=230,p={l:46,r:12,t:12,b:28},M=OV.months;
+  const xs=i=>p.l+(W-p.l-p.r)*i/(M.length-1),mx=Math.max(...M.map(m=>m.total))*1.08,ys=v=>p.t+(H-p.t-p.b)*(1-v/mx);
+  const path=M.map((m,i)=>(i?"L":"M")+xs(i).toFixed(1)+" "+ys(m.total).toFixed(1)).join("");
+  const ticks=[0,.5,1].map(f=>f*mx),lab=m=>{const[y,mo]=m.split("-");return new Date(Date.UTC(y,mo-1,1)).toLocaleString("en-US",{month:"short",year:"2-digit",timeZone:"UTC"})};
+  const xl=[0,Math.floor((M.length-1)/2),M.length-1];
+  el.innerHTML=`<svg width="${W}" height="${H}" role="img" aria-label="Line chart of total spending per month">`+
+    ticks.map(t=>`<line x1="${p.l}" x2="${W-p.r}" y1="${ys(t)}" y2="${ys(t)}" stroke="#e6dfcf" stroke-width="1"/><text x="${p.l-8}" y="${ys(t)+4}" text-anchor="end" font-family="IBM Plex Mono" font-size="11" fill="#6c7587">${N(t)}</text>`).join("")+
+    xl.map((i,k)=>`<text x="${xs(i)}" y="${H-8}" text-anchor="${k==0?"start":k==2?"end":"middle"}" font-family="IBM Plex Mono" font-size="11" fill="#6c7587">${lab(M[i].month)}</text>`).join("")+
+    `<path d="${path}L${xs(M.length-1)} ${ys(0)}L${xs(0)} ${ys(0)}Z" fill="#254c6b" opacity=".09"/><path d="${path}" fill="none" stroke="#254c6b" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>`+
+    `<line id="cx" y1="${p.t}" y2="${H-p.b}" stroke="#101b2a" stroke-width="1" opacity="0"/><circle id="cd" r="5" fill="#fffdf7" stroke="#254c6b" stroke-width="2.5" opacity="0"/><rect id="hit" x="${p.l}" y="0" width="${W-p.l-p.r}" height="${H}" fill="transparent"/></svg>`;
+  const hit=$("#hit"),cx=$("#cx"),cd=$("#cd");
+  hit.onmousemove=e=>{const r=hit.getBoundingClientRect(),i=Math.max(0,Math.min(M.length-1,Math.round((e.clientX-r.left)/r.width*(M.length-1))));
+    cx.setAttribute("x1",xs(i));cx.setAttribute("x2",xs(i));cx.style.opacity=.35;cd.setAttribute("cx",xs(i));cd.setAttribute("cy",ys(M[i].total));cd.style.opacity=1;showTip(e,`<b>${lab(M[i].month)}</b><br>${N(M[i].total,2)}`)};
+  hit.onmouseleave=()=>{cx.style.opacity=0;cd.style.opacity=0;hideTip()};
+}
+addEventListener("resize",()=>{clearTimeout(window._rz);window._rz=setTimeout(drawLine,150)});
+
+/* ---------- init ---------- */
 async function init(){
-  INFO=await (await fetch("/api/info")).json();
-  const bs=[];bs.push(INFO.llm_mode==="live"?`<span class="b">live AI: ${esc(INFO.models.worker)} + ${esc(INFO.models.reviewer)}</span>`:`<span class="b warn">MOCK mode (offline stand-in, not real results)</span>`);
-  if(INFO.trained_gate)bs.push(`<span class="b">trained gate: ${Math.round(INFO.trained_gate.real20_accuracy_vs_rubric*20)}/20 on real prompts</span>`);
-  if(INFO.failover)bs.push(`<span class="b">model failover on</span>`);bs.push(`<span class="b">${INFO.cached_answers} saved real answers</span>`);
-  $("#badges").innerHTML=bs.join("");
-  $("#ds").innerHTML=INFO.datasets.map(d=>`<option value="${d.name}">${d.name}</option>`).join("");$("#ds").onchange=setDs;setDs();
+  try{INFO=await (await fetch("/api/info")).json();
+    const live=INFO.llm_mode==="live";$("#dot").className="dot on";
+    $("#livetxt").textContent=live?"Live · "+INFO.models.worker+" + "+INFO.models.reviewer:"Offline test mode";
+    const ex=(INFO.datasets.find(d=>d.name==="budget")||{}).examples||[];
+    $("#sug").innerHTML=ex.map((q,i)=>`<button class="s" role="listitem" data-q="${esc(q)}"><b>${esc((TITLES[i]||[q])[0])}</b><small>${esc((TITLES[i]||[""])[1])}</small></button>`).join("");
+    document.querySelectorAll(".s").forEach(b=>b.onclick=()=>{document.querySelectorAll(".s").forEach(x=>x.classList.remove("on"));b.classList.add("on");$("#q").value=b.dataset.q;fit();$("#q").focus()});
+  }catch(e){$("#livetxt").textContent="Waking up…";}
+  loadOverview();
 }
-function setDs(){const d=INFO.datasets.find(x=>x.name===$("#ds").value);$("#dsd").textContent=d.description;
-  $("#chips").innerHTML=d.examples.map(e=>`<span class="chip">${esc(e)}</span>`).join("");document.querySelectorAll(".chip").forEach(c=>c.onclick=()=>{$("#q").value=c.textContent});}
+function fit(){const q=$("#q");q.style.height="auto";q.style.height=Math.min(180,q.scrollHeight+2)+"px"}
+$("#q").addEventListener("input",()=>{fit();document.querySelectorAll(".s").forEach(x=>x.classList.toggle("on",x.dataset.q===$("#q").value))});
+$("#q").addEventListener("keydown",e=>{if(e.key==="Enter"&&(e.metaKey||e.ctrlKey)){e.preventDefault();ask(false)}});
 $("#go").onclick=()=>ask(false);
+
+/* ---------- ask ---------- */
+const STEPS=[["team_or_not_gate","The decision maker reads your question"],["agents_formed","A team of specialists is chosen"],["claims_submitted","Specialists analyse the data and submit claims"],["claim_checked","Plain code recomputes every number"],["claim_graph","A second AI model hunts for contradictions"],["resolutions","The arbiter settles any disagreement"],["final_answer_linted","The answer is written and every sentence labelled"]];
+function stopTimer(){clearInterval(timer);timer=null}
+function setBusy(b){busy=b;$("#go").disabled=b;$("#gotxt").textContent=b?"Working…":"Ask VAYNTRIX"}
 async function ask(fresh){
-  clearInterval(timer);const q=$("#q").value.trim();if(!q){$("#out").innerHTML='<div class="err">Please type a question or click an example.</div>';return}
-  $("#go").disabled=true;$("#out").innerHTML='<div class="card"><span class="spin"></span>Deciding how to handle your question...</div>';
+  if(busy)return;stopTimer();const q=$("#q").value.trim();
+  if(!q){$("#out").innerHTML='<div class="res"><div class="err">Type a question, or pick one of the suggestions above.</div></div>';$("#q").focus();return}
+  setBusy(true);$("#out").innerHTML='<div class="panel run"><h2>Opening the ledger&hellip;</h2><p>Deciding how to handle your question.</p></div>';
   try{
-    const r=await (await fetch("/api/ask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q,dataset:$("#ds").value,mode:document.querySelector("input[name=mode]:checked").value,fresh})})).json();
-    if(!r.ok){$("#out").innerHTML=`<div class="err">${esc(r.error)}</div>`;$("#go").disabled=false;return}
-    const rt=routeCard(r.route);
-    if(r.cached){showCached(r,rt);$("#go").disabled=false;return}
-    const t0=Date.now();$("#out").innerHTML=rt+'<div class="card" id="wait"></div>';
-    const ids=r.jobs;
-    timer=setInterval(async()=>{
-      const res={};for(const k in ids)res[k]=await (await fetch("/api/job/"+ids[k])).json();
-      const fail=Object.values(res).find(x=>x.status==="failed"),done=Object.values(res).every(x=>x.status==="done");
-      if(fail){clearInterval(timer);$("#go").disabled=false;$("#out").innerHTML=rt+`<div class="err">${esc(fail.error||"The task failed.")}</div>`;return}
-      if(!done){$("#wait").innerHTML=`<span class="spin"></span>Team is working... ${Math.round((Date.now()-t0)/1000)} s (a live run usually takes 30-90 s)`;return}
-      clearInterval(timer);$("#go").disabled=false;showLive(rt,res,ids);
-    },1500);
-  }catch(e){$("#out").innerHTML=`<div class="err">Could not reach the server: ${esc(e.message)}</div>`;$("#go").disabled=false}
+    const r=await (await fetch("/api/ask",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({question:q,dataset:"budget",mode:$("#cmp").checked?"compare":"team",fresh})})).json();
+    if(!r.ok){$("#out").innerHTML=`<div class="res"><div class="err">${esc(r.error)}</div></div>`;setBusy(false);return}
+    if(r.cached){showCached(r);setBusy(false);scrollToOut();return}
+    runLive(r)
+  }catch(e){$("#out").innerHTML=`<div class="res"><div class="err">Could not reach the server. If it was idle it may still be waking up; wait a few seconds and try again.</div></div>`;setBusy(false)}
 }
-function routeCard(r){if(!r)return"";return `<div class="card"><div class="route"><b>Decision maker</b><span class="pill ${r.mode}">${r.mode==="team"?"form a team":"one agent is enough"}</span><span class="note">${esc(r.reason)} &middot; source: ${esc(r.source)}</span></div></div>`}
-function tile(v,l,c=""){return `<div class="tile ${c}"><b>${v}</b><span>${l}</span></div>`}
-function pct(x){return (x*100).toFixed(1)+"%"}
-function bars(team,single){const row=(n,v,c)=>`<div><div class="note">${n}: <b>${pct(v)}</b></div><div class="bar"><i style="width:${Math.round(v*100)}%;background:${c}"></i></div></div>`;
-  return `<h3>Share of numbers that can be traced to code</h3>${row("Team",team,"var(--blue)")}${row("One unchecked agent",single,"var(--orange)")}`}
-function teamBlock(r){
-  const a=r.audit,m=r.metrics,l=r.lint||{};const ec=(r.errors_caught||[]).length;
-  let h=`<div class="ans">${labelled(r.answer)}</div><div class="tiles">`+
-   tile(pct(a.traceable_rate),"numbers traceable to code",a.traceable_rate>=1?"good":"")+tile(a.n_ungrounded,"untraceable numbers",a.n_ungrounded?"bad":"good")+
-   tile(l.computed??0,"computed ✓ sentences")+tile(l.unverified??0,"unverified sentences")+tile(ec,"wrong numbers caught",ec?"good":"")+tile((r.team||[]).length,"agents in the team")+tile(m.tokens.toLocaleString(),"tokens")+tile(m.seconds+" s","time")+`</div>${UNT}`;
-  if(ec)h+=`<h3>Errors the checker caught before you saw them</h3><table><tr><th>Claim</th><th>Why rejected</th></tr>`+r.errors_caught.map(e=>`<tr><td>${esc(e.claim)}</td><td>${esc(e.why)}</td></tr>`).join("")+`</table>`;
-  if((r.claims||[]).length)h+=`<details><summary>Show the ${r.claims.length} claims and their evidence</summary><table><tr><th>ID</th><th>Agent</th><th>Claim</th><th>Status</th><th>Claimed</th><th>Recomputed</th></tr>`+r.claims.map(c=>`<tr><td>${c.id}</td><td>${esc(c.agent)}</td><td>${esc(c.text)}</td><td class="st-${c.status}">${esc(c.status)}</td><td>${c.evidence&&c.evidence.claimed_value!=null?esc(c.evidence.claimed_value):""}</td><td>${c.evidence&&c.evidence.recomputed_value!=null?esc(c.evidence.recomputed_value):""}</td></tr>`).join("")+`</table></details>`;
-  const pend=(r.pending_actions||[]).filter(p=>p.status==="pending_human_approval");
-  if(pend.length)h+=`<h3>Waiting for a human (never executed)</h3><table>`+pend.map(p=>`<tr><td>${esc(p.action)}</td><td>${esc(p.risk)} risk</td></tr>`).join("")+`</table>`;
-  if(r.security&&r.security.instruction_like_values_found)h+=`<p class="note">Security: ${r.security.instruction_like_values_found} instruction-like value(s) in the data were removed before any agent saw them.</p>`;
-  return h}
-function showLive(rt,res,ids){
-  const t=res.team.result,s=res.single&&res.single.result;
-  let h=rt;
-  if(s){h+=`<div class="cols"><div class="card"><h2>Team (checked)</h2>${teamBlock(t)}</div><div class="card"><h2>One agent (unchecked)</h2>${md(s.answer)}<div class="tiles">`+
-    tile(pct(s.audit.traceable_rate),"numbers traceable to code",s.audit.traceable_rate>=1?"good":"")+tile(s.audit.n_ungrounded,"untraceable numbers",s.audit.n_ungrounded?"bad":"good")+tile(s.metrics.tokens.toLocaleString(),"tokens")+tile(s.metrics.seconds+" s","time")+
-    `</div>${UNT}</div></div><div class="card">${bars(t.audit.traceable_rate,s.audit.traceable_rate)}<div class="note">Single-question comparison. See the Proof tab for all 20 questions.</div></div>`}
-  else h+=`<div class="card"><h2>Answer</h2>${teamBlock(t)}</div>`;
-  h+=`<div class="card"><details><summary>Replay every decision the team made (trace)</summary><pre id="tr">loading...</pre></details></div>`;
-  $("#out").innerHTML=h;fetch("/api/trace/"+ids.team).then(r=>r.json()).then(j=>{$("#tr").textContent=(j.trace||[]).map(e=>`+${e.t}s  ${e.agent.padEnd(16)} ${e.event}\n      ${typeof e.detail==="string"?e.detail:JSON.stringify(e.detail)}`.slice(0,600)).join("\n")})}
-function showCached(r,rt){const c=r.cache;let h=rt+`<div class="card"><div class="note" style="margin-bottom:8px">Saved real answer (${esc(c.saved_from)}) - shown instantly, no AI call. <button class="ghost" id="fresh">Run it live instead</button></div>`;
-  h+=`<div class="cols"><div><h2>Team (checked)</h2><div class="ans">${labelled(c.team_answer)}</div><div class="tiles">${tile(pct(c.team.traceable),"numbers traceable",c.team.traceable>=1?"good":"")}${tile(c.team.ungrounded,"untraceable numbers",c.team.ungrounded?"bad":"good")}${tile(c.team.errors_caught,"wrong numbers caught")}${tile(c.team.tokens.toLocaleString(),"tokens")}${tile(c.team.seconds+" s","time")}</div></div>`;
-  h+=`<div><h2>One agent (unchecked)</h2>${md(c.single_answer)}<div class="tiles">${tile(pct(c.single.traceable),"numbers traceable",c.single.traceable>=1?"good":"")}${tile(c.single.ungrounded,"untraceable numbers",c.single.ungrounded?"bad":"good")}${tile(c.single.tokens.toLocaleString(),"tokens")}${tile(c.single.seconds+" s","time")}</div></div></div>${bars(c.team.traceable,c.single.traceable)}</div>`;
-  $("#out").innerHTML=h;$("#fresh").onclick=()=>ask(true)}
-async function loadProof(){const b=$("#proofbox");if(b.dataset.done)return;b.dataset.done=1;let h="";
-  if(INFO.has_report)h+=`<h3>Report</h3><iframe src="/report"></iframe><p class="note"><a href="/report" target="_blank">Open the report in a new tab</a></p>`;
-  if(INFO.has_summary){const t=await (await fetch("/files/summary.md")).text();h+=`<h3>Evaluation summary</h3><pre>${esc(t)}</pre>`}
-  if(!h)h='<div class="note">No evaluation files are on this server yet. Run <code>python scripts/evaluate.py</code> and <code>python scripts/make_report.py</code>, then commit the <code>results/</code> files.</div>';b.innerHTML=h}
-async function loadModels(){const b=$("#modelsbox");if(b.dataset.done)return;b.dataset.done=1;
-  const r=await fetch("/api/models");if(!r.ok){b.innerHTML='<div class="card note">Notebook results are not on this server yet. Run the notebooks in <code>notebooks/</code> and commit <code>results/</code>.</div>';return}
-  const M=(await r.json()).models,names={gate:"01 - Trained gate (team or single?)",anomaly:"02 - Anomaly detector comparison",forecast:"03 - Forecast model comparison"};
-  const kv=o=>`<table>`+Object.entries(o).map(([k,v])=>`<tr><td style="width:230px">${esc(k.replace(/_/g," "))}</td><td>${pretty(v)}</td></tr>`).join("")+`</table>`;
-  let h="";for(const k of Object.keys(M)){const m=M[k];h+=`<div class="card"><h2>${names[k]||k}</h2>`;
-    const show=Object.fromEntries(Object.entries(m).filter(([a])=>!["figures","limits","experiment","model"].includes(a)));h+=`<div class="note">${esc(m.experiment||m.model||"")}</div>${kv(show)}`;
-    h+=`<div class="figs" style="margin-top:12px">`+(m.figures||[]).map(f=>`<a href="/files/${f}" target="_blank"><img src="/files/${f}" alt="${f}"></a>`).join("")+`</div>`;
-    if(m.limits)h+=`<p class="note"><b>Limits:</b> ${esc(m.limits)}</p>`;h+=`</div>`}
-  b.innerHTML=h}
+function scrollToOut(){const o=$("#out").getBoundingClientRect();if(o.top>innerHeight*.6||o.top<0)window.scrollTo({top:scrollY+o.top-18})}
+function runLive(r){
+  const ids=r.jobs,t0=Date.now(),team=r.route&&r.route.mode==="team";let seen=new Set(),feed=[];
+  const head=`<div class="decide">${decideHtml(r.route)}</div>`;
+  const render=()=>{
+    const now=STEPS.findIndex(s=>!seen.has(s[0]));
+    const list=team?`<ul class="steps">${STEPS.map((s,i)=>`<li class="${seen.has(s[0])?"done":i===now?"now":""}"><i></i>${s[1]}</li>`).join("")}</ul>`:`<div class="feed">${feed.slice(-5).map(esc).join("<br>")||"One agent is working on it&hellip;"}</div>`;
+    $("#out").innerHTML=`<div class="res">${head}<div class="panel run"><h2>${team?"The team is on it":"One agent is on it"}</h2><p>${Math.round((Date.now()-t0)/1000)} s elapsed &middot; a live run usually takes 30&ndash;90 seconds on the free AI plan.</p>${list}</div></div>`};
+  render();
+  timer=setInterval(async()=>{
+    try{
+      const [tr,...js]=await Promise.all([fetch("/api/trace/"+ids.team).then(x=>x.json()),...Object.keys(ids).map(k=>fetch("/api/job/"+ids[k]).then(x=>x.json()).then(j=>[k,j]))]);
+      (tr.trace||[]).forEach(e=>{seen.add(e.event);const l=e.agent+": "+e.event.replace(/_/g," ");if(!feed.includes(l))feed.push(l)});
+      const res=Object.fromEntries(js),fail=Object.values(res).find(x=>x.status==="failed"),done=Object.values(res).every(x=>x.status==="done");
+      if(fail){stopTimer();setBusy(false);$("#out").innerHTML=`<div class="res">${head}<div class="err">${esc(fail.error||"The task failed.")}</div></div>`;return}
+      if(!done){render();return}
+      stopTimer();setBusy(false);showLive(r,res,tr.trace||[]);scrollToOut();
+    }catch(e){}
+  },1300);
+}
+function decideHtml(rt){if(!rt)return"";const t=rt.mode==="team";
+  return `<span class="pill ${t?"":"one"}">${t?"Team of "+(rt.aspects||"specialists"):"One agent is enough"}</span><span>${t?"This question needs several angles, so VAYNTRIX forms a team.":"A simple question, so no team is needed."} <span class="mono">P(team) = ${rt.p_team!=null?rt.p_team.toFixed(2):"n/a"}</span></span>`}
+
+/* ---------- views ---------- */
+function ring(rate){const c=2*Math.PI*38,on=c*Math.max(0,Math.min(1,rate));return `<svg viewBox="0 0 92 92" aria-hidden="true"><circle cx="46" cy="46" r="38" fill="none" stroke="#ebe4d5" stroke-width="9"/><circle cx="46" cy="46" r="38" fill="none" stroke="${rate>=.999?"#0b7a63":rate>=.7?"#9a5b00":"#c43d1c"}" stroke-width="9" stroke-linecap="round" stroke-dasharray="${on} ${c}"/></svg>`}
+function trustCard(rate,nums,ungr,caught,extra){return `<div class="panel card"><h3>Can you trust the numbers?</h3><div class="ring">${ring(rate)}<div><div class="big">${pct(rate)}</div><div class="sm">of the numbers in this answer trace back to code</div></div></div>
+  <dl class="kv"><dt>Numbers in the answer</dt><dd>${nums}</dd><dt>Not backed by code</dt><dd class="${ungr?"bad":"good"}">${ungr}</dd><dt>Wrong numbers caught</dt><dd class="${caught?"good":""}">${caught}</dd>${extra||""}</dl>
+  ${ungr?'<p class="note" style="margin:12px 0 0">"Not backed by code" means nobody verified it. It may still be right.</p>':""}</div>`}
+function caughtCard(list){if(!list||!list.length)return"";
+  return `<div class="panel card"><h3>Stopped before reaching you</h3><div class="caught">${list.map(e=>`<div><span class="stamp no">Rejected</span> <b style="margin-left:6px">${esc(e.claim)}</b><br><code>${esc(e.why)}</code></div>`).join("")}</div></div>`}
+function pendingCard(p){p=(p||[]).filter(x=>x.status==="pending_human_approval");if(!p.length)return"";
+  return `<div class="panel card"><h3>Waiting for a human</h3>${p.map(x=>`<div style="margin-bottom:8px"><span class="stamp un">Held</span> <span style="margin-left:6px">${esc(x.action)} <span class="note">(${esc(x.risk)} risk)</span></span></div>`).join("")}<p class="note" style="margin:6px 0 0">Nothing is ever executed automatically.</p></div>`}
+function receiptCard(title,body,meta,foot){return `<div class="recwrap"><div class="receipt"><div class="rhead"><b>${title}</b><span>${meta||""}</span></div>${body}${foot||""}</div></div>`}
+function claimsTable(cl){if(!cl||!cl.length)return"";
+  const rows=cl.map(c=>{const e=c.evidence||{},st=c.status==="verified"?["ok","Verified"]:/mismatch|invalid/.test(c.status)?["no","Rejected"]:["un","Unverified"];
+    const hasv=e.claimed_value!=null&&e.recomputed_value!=null;
+    return `<tr id="rc-${esc(c.id)}"><td>${esc(c.id)}</td><td>${esc(c.text)}<div class="mono">${esc(e.formula||e.detail||"")}</div></td><td class="num">${e.claimed_value!=null?esc(N(e.claimed_value,4).replace(/\.?0+$/,"")):"–"}</td><td class="num">${e.recomputed_value!=null?esc(N(e.recomputed_value,4).replace(/\.?0+$/,"")):"–"}</td><td><span class="stamp ${st[0]}">${st[1]}</span></td></tr>`}).join("");
+  return `<section class="panel rec" id="receipts"><div class="rechd"><h2>The receipts</h2><span class="note">Each claim, the formula behind it, and what the code recomputed.</span></div><div class="scroll"><table><thead><tr><th>ID</th><th>Claim and formula</th><th>Claimed</th><th>Recomputed</th><th>Verdict</th></tr></thead><tbody>${rows}</tbody></table></div></section>`}
+const NICE={team_or_not_gate:"Decision maker chose how to handle the question",agents_formed:"Specialists were chosen",claims_submitted:"A specialist submitted claims",claim_checked:"Code recomputed the claims",claim_graph:"Reviewer compared claims for contradictions",resolutions:"Arbiter settled disagreements",final_answer_linted:"Answer written and every sentence labelled",task_started:"Question received"};
+function traceHtml(tr){if(!tr||!tr.length)return"";return `<details class="panel tl"><summary>How the chain of command handled it</summary><ol class="tline">${tr.map(e=>`<li><small>+${e.t}s</small>${esc(NICE[e.event]||e.event.replace(/_/g," "))}${e.agent&&e.agent!=="system"?` <span class="note">&middot; ${esc(e.agent.replace(/_/g," "))}</span>`:""}</li>`).join("")}</ol></details>`}
+function teamLive(r){const a=r.audit,l=r.lint||{};
+  return {main:receiptCard("Answer","<div class=\"ans\">"+labelled(r.answer)+"</div>",new Date().toLocaleDateString("en-GB",{day:"2-digit",month:"short",year:"numeric"})),
+    side:trustCard(a.traceable_rate,a.n_numbers,a.n_ungrounded,(r.errors_caught||[]).length,`<dt>Sentences computed ✓</dt><dd>${l.computed??0}</dd><dt>Sentences unverified</dt><dd>${l.unverified??0}</dd><dt>Time · tokens</dt><dd>${r.metrics.seconds}s · ${N(r.metrics.tokens)}</dd>`)+caughtCard(r.errors_caught)+pendingCard(r.pending_actions)}}
+function singleBox(answer,aud,m){const rate=aud.traceable_rate;
+  return receiptCard("Unchecked AI",md(answer),"no checker",`<div class="badge-saved"><span class="stamp ${rate>=.999?"ok":"no"}">${pct(rate)} traced</span><span>${aud.n_ungrounded} of ${aud.n_numbers} numbers were not backed by code. Time ${m.seconds}s &middot; ${N(m.tokens)} tokens.</span></div>`)}
+function compareBars(t,s){return `<div class="panel card" style="margin-top:6px"><h3>Share of numbers traced to code</h3><div class="bars2"><div class="row">Checked team <b>${pct(t)}</b><div class="track"><i style="width:${t*100}%;background:var(--ok)"></i></div></div><div class="row">One unchecked AI <b>${pct(s)}</b><div class="track"><i style="width:${s*100}%;background:var(--stamp)"></i></div></div></div></div>`}
+function wireChips(){document.querySelectorAll(".chip.ok[data-claim]").forEach(b=>b.onclick=()=>{const row=document.getElementById("rc-"+b.dataset.claim);if(!row)return;row.scrollIntoView({behavior:"smooth",block:"center"});row.classList.add("hl");setTimeout(()=>row.classList.remove("hl"),1600)})}
+function showLive(r,res,trace){
+  const t=res.team.result,s=res.single&&res.single.result,tv=teamLive(t);
+  let h=`<div class="res"><div class="decide">${decideHtml(r.route)}</div>`;
+  if(s){h+=`<div class="cmp"><div>${receiptCard("Checked team",'<div class="ans">'+labelled(t.answer)+"</div>","every number recomputed")}</div><div>${singleBox(s.answer,s.audit,s.metrics)}</div></div><div class="grid"><div>${compareBars(t.audit.traceable_rate,s.audit.traceable_rate)}</div><div class="side">${caughtCard(t.errors_caught)}</div></div>`}
+  else h+=`<div class="grid"><div>${tv.main}</div><div class="side">${tv.side}</div></div>`;
+  h+=claimsTable(t.claims)+traceHtml(trace)+`</div>`;$("#out").innerHTML=h;wireChips()}
+function showCached(r){const c=r.cache,tm=c.team,sg=c.single,cmp=$("#cmp").checked;
+  const saved=`<div class="badge-saved"><span class="stamp ok">Saved real run</span><span>${esc(c.saved_from)} &middot; shown instantly, no AI call.</span><button type="button" id="fresh">Run it live and show every receipt</button></div>`;
+  let h=`<div class="res"><div class="decide">${decideHtml(r.route)}</div>`;
+  const side=trustCard(tm.traceable,tm.numbers,tm.ungrounded,tm.errors_caught,`<dt>Time · tokens</dt><dd>${tm.seconds}s · ${N(tm.tokens)}</dd>`);
+  if(cmp)h+=`<div class="cmp"><div>${receiptCard("Checked team",'<div class="ans">'+labelled(c.team_answer)+"</div>","every number recomputed",saved)}</div><div>${receiptCard("Unchecked AI",md(c.single_answer),"no checker",`<div class="badge-saved"><span class="stamp ${sg.traceable>=.999?"ok":"no"}">${pct(sg.traceable)} traced</span><span>${sg.ungrounded} of ${sg.numbers} numbers were not backed by code.</span></div>`)}</div></div><div class="grid"><div>${compareBars(tm.traceable,sg.traceable)}</div><div></div></div>`;
+  else h+=`<div class="grid"><div>${receiptCard("Answer",'<div class="ans">'+labelled(c.team_answer)+"</div>","saved run",saved)}</div><div class="side">${side}</div></div>`;
+  h+=`</div>`;$("#out").innerHTML=h;$("#fresh").onclick=()=>ask(true)}
 init();
 </script></body></html>

@@ -33,7 +33,10 @@ def _short(j: dict) -> dict:
 
 
 @mcp.custom_route("/", methods=["GET"])
-async def root(_request):
+async def root(request):
+    if "text/html" in request.headers.get("accept", ""):          # a browser gets the site; MCP clients and curl still get JSON
+        from starlette.responses import RedirectResponse
+        return RedirectResponse("/app", status_code=302)
     return JSONResponse({"name": "VAYNTRIX MCP server", "mcp_endpoint": "/mcp", "transport": "streamable-http",
                          "auth": "none", "health": "/health"})
 

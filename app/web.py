@@ -62,6 +62,28 @@ def _friendly(err: str | None) -> str | None:
     return err
 
 
+_OV: dict = {}
+
+
+def _overview() -> dict:
+    """Plain pandas totals for the page header charts (computed once, cached). Not part of any agent's answer."""
+    if _OV:
+        return _OV
+    df = datasets.get_frame("budget")
+    cat = df.groupby("category")["amount"].agg(["sum", "count"]).sort_values("sum", ascending=False)
+    total = float(df["amount"].sum())
+    mon = df.groupby("month")["amount"].sum()
+    _OV.update({
+        "n_transactions": int(len(df)), "total": round(total, 2),
+        "date_start": str(df["ts"].min().date()), "date_end": str(df["ts"].max().date()),
+        "n_categories": int(len(cat)),
+        "categories": [{"name": str(n), "total": round(float(r["sum"]), 2), "share": round(100 * float(r["sum"]) / total, 2),
+                        "count": int(r["count"])} for n, r in cat.iterrows()],
+        "months": [{"month": str(m), "total": round(float(v), 2)} for m, v in mon.items()],
+    })
+    return _OV
+
+
 def _json(d: dict, status: int = 200) -> JSONResponse:
     return JSONResponse(d, status_code=status)
 
@@ -70,6 +92,21 @@ def register(mcp) -> None:
     @mcp.custom_route("/app", methods=["GET"])
     async def page(_r):
         return HTMLResponse((STATIC / "index.html").read_text(encoding="utf-8"))
+
+    @mcp.custom_route("/fonts/{name}", methods=["GET"])
+    async def font(request):
+        name = request.path_params["name"]
+        f = STATIC / "fonts" / name
+        if not _SAFE.match(name) or f.suffix != ".woff2" or not f.is_file():
+            return _json({"ok": False, "error": "not found"}, 404)
+        return FileResponse(f, media_type="font/woff2", headers={"Cache-Control": "public, max-age=31536000, immutable"})
+
+    @mcp.custom_route("/api/overview", methods=["GET"])
+    async def overview(request):
+        ds = request.query_params.get("dataset", "budget")
+        if ds != "budget":
+            return _json({"ok": False, "error": "overview is only built for the budget dataset"}, 400)
+        return _json({"ok": True, **_overview()})
 
     @mcp.custom_route("/api/info", methods=["GET"])
     async def info(_r):
